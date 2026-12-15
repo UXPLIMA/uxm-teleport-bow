@@ -1,0 +1,11 @@
+# Libraries only this plugin uses; everything else comes from the uxm catalog.
+
+[versions]
+worldguard-core = "7.0.18"
+worldedit-core = "7.4.0"
+worldedit-bukkit = "7.4.0"
+
+[libraries]
+worldguard-core = { module = "com.sk89q.worldguard:worldguard-core", version.ref = "worldguard-core" }
+worldedit-core = { module = "com.sk89q.worldedit:worldedit-core", version.ref = "worldedit-core" }
+worldedit-bukkit = { module = "com.sk89q.worldedit:worldedit-bukkit", version.ref = "worldedit-bukkit" }

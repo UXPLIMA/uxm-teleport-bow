@@ -1,0 +1,49 @@
+name: uxmTeleportBow
+version: '${version}'
+main: com.uxplima.teleportbow.bootstrap.TeleportBowPlugin
+api-version: '26.2'
+authors: ['UXPLIMA']
+description: 'A bow that teleports the shooter to where the arrow lands.'
+website: 'https://www.uxplima.com'
+folia-supported: true
+
+dependencies:
+  server:
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+    WorldGuard:
+      load: BEFORE
+      required: false
+    uxmEssentials:
+      load: BEFORE
+      required: false
+    Vault:
+      load: BEFORE
+      required: false
+    mcMMO:
+      load: BEFORE
+      required: false
+
+permissions:
+  uxmteleportbow.language:
+    description: 'Read this plugin in a language of your own.'
+    default: true
+  uxmteleportbow.admin.language:
+    description: Set or clear the language another player reads
+    default: op
+  uxmteleportbow.admin.*:
+    description: Everything an operator does with this plugin
+    default: op
+  uxmteleportbow.admin.give:
+    description: Give a teleport bow to a player
+    default: op
+  uxmteleportbow.admin.doctor:
+    description: Ask how this plugin is
+    default: op
+  uxmteleportbow.admin.version:
+    description: Read the version this server runs
+    default: op
+  uxmteleportbow.admin.reload:
+    description: Read the configuration again
+    default: op
