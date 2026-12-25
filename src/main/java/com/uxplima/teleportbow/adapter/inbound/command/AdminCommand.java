@@ -23,6 +23,7 @@ import com.uxplima.uxmlib.command.annotation.annotations.Permission;
 import com.uxplima.uxmlib.command.annotation.annotations.PlayerOnly;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 import com.uxplima.uxmlib.health.HealthCheck;
+import com.uxplima.uxmlib.health.HealthLines;
 import com.uxplima.uxmlib.health.HealthReport;
 import com.uxplima.uxmlib.scheduler.Scheduler;
 import com.uxplima.uxmlib.text.Text;
@@ -32,7 +33,7 @@ import com.uxplima.uxmlib.text.language.LanguageSettings;
 import com.uxplima.uxmlib.text.message.Messages;
 import org.jspecify.annotations.Nullable;
 
-@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmteleportbow", description = "Administer the teleport bow")
+@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmteleportbow", description = "Manage the teleport bow")
 public final class AdminCommand {
 
     public static final String KEY = "uxmteleportbow";
@@ -72,10 +73,7 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.USAGE);
     }
 
-    @FromConfig(
-            value = "give",
-            fallbackName = "give",
-            description = "Give the bow to a player, or to yourself when no player is named")
+    @FromConfig(value = "give", fallbackName = "give", description = "Give the bow to yourself or another player")
     @Permission("uxmteleportbow.admin.give")
     public void give(Sender sender, @Arg(value = "player", optional = true) @Nullable Player target) {
         if (target != null) {
@@ -92,7 +90,7 @@ public final class AdminCommand {
         messages.send(self.get(), Keys.GIVEN);
     }
 
-    @FromConfig(value = "reload", fallbackName = "reload", description = "Read the configuration and the content again")
+    @FromConfig(value = "reload", fallbackName = "reload", description = "Reload the config and content files")
     @Permission("uxmteleportbow.admin.reload")
     public void reload(Sender sender) {
         long startedAt = System.nanoTime();
@@ -106,16 +104,13 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.RELOADED, Text.placeholder("ms", String.valueOf(millis)));
     }
 
-    @FromConfig(value = "version", fallbackName = "version", description = "Read the version this server runs")
+    @FromConfig(value = "version", fallbackName = "version", description = "Show the plugin version")
     @Permission("uxmteleportbow.admin.version")
     public void version(Sender sender) {
         messages.send(sender.bukkit(), Keys.VERSION, Text.placeholder("version", version));
     }
 
-    @FromConfig(
-            value = "doctor",
-            fallbackName = "doctor",
-            description = "Say how this plugin is, in one line per thing that can be wrong")
+    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Check the plugin and list any problem")
     @Permission("uxmteleportbow.admin.doctor")
     public void doctor(Sender sender) {
         messages.send(sender.bukkit(), Keys.DOCTOR_HEADER);
@@ -123,6 +118,7 @@ public final class AdminCommand {
     }
 
     private void say(Sender sender, HealthReport report) {
+        HealthLines lines = new HealthLines(messages, Keys.DOCTOR_CHECKS);
         for (HealthReport.Entry entry : report.entries()) {
             messages.send(
                     sender.bukkit(),
@@ -131,16 +127,13 @@ public final class AdminCommand {
                         case WARN -> Keys.DOCTOR_WARN;
                         case FAIL -> Keys.DOCTOR_FAIL;
                     },
-                    Text.placeholder("check", entry.name()),
-                    Text.placeholder("said", entry.result().message()));
+                    Text.component("check", lines.name(sender.bukkit(), entry)),
+                    Text.component("said", lines.said(sender.bukkit(), entry)));
         }
         messages.send(sender.bukkit(), report.hasFailure() ? Keys.DOCTOR_UNWELL : Keys.DOCTOR_WELL);
     }
 
-    @FromConfig(
-            value = "lang",
-            fallbackName = "lang",
-            description = "Say what language this player reads, and what else this server has")
+    @FromConfig(value = "lang", fallbackName = "lang", description = "Show your language and the ones you can pick")
     @Permission("uxmteleportbow.language")
     @PlayerOnly
     public void language(Sender sender) {
@@ -152,10 +145,7 @@ public final class AdminCommand {
         messages.send(player, Keys.LANGUAGE_CHOICES, Text.component("languages", availableLanguages(player)));
     }
 
-    @FromConfig(
-            value = "lang-set",
-            fallbackName = "lang set",
-            description = "Read this plugin in one language, whatever the client is set to")
+    @FromConfig(value = "lang-set", fallbackName = "lang set", description = "Choose the language you read")
     @Permission("uxmteleportbow.language")
     @PlayerOnly
     public void setLanguage(Sender sender, @Arg("language") @SuggestUsing(LanguageSuggestions.KEY) String language) {
@@ -181,10 +171,7 @@ public final class AdminCommand {
         messages.send(player, Keys.LANGUAGE_CHANGED, Text.placeholder("language", LanguageNames.of(locale)));
     }
 
-    @FromConfig(
-            value = "lang-reset",
-            fallbackName = "lang reset",
-            description = "Follow the client again, as a player who never chose anything does")
+    @FromConfig(value = "lang-reset", fallbackName = "lang reset", description = "Go back to your game's language")
     @Permission("uxmteleportbow.language")
     @PlayerOnly
     public void resetLanguage(Sender sender) {
@@ -199,7 +186,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "lang-set-player",
             fallbackName = "lang set-player",
-            description = "Set the language another player reads")
+            description = "Set another player's language")
     @Permission("uxmteleportbow.admin.language")
     public void setLanguageOf(
             Sender sender,
@@ -211,7 +198,7 @@ public final class AdminCommand {
     @FromConfig(
             value = "lang-reset-player",
             fallbackName = "lang reset-player",
-            description = "Clear the language another player chose")
+            description = "Clear another player's language choice")
     @Permission("uxmteleportbow.admin.language")
     public void resetLanguageOf(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String name) {
         anotherPlayer().reset(sender.bukkit(), name);
