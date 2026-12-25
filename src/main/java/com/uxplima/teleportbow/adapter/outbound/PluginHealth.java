@@ -3,6 +3,7 @@ package com.uxplima.teleportbow.adapter.outbound;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
+import com.uxplima.teleportbow.application.message.Keys;
 import com.uxplima.uxmlib.health.HealthCheck;
 import com.uxplima.uxmlib.health.HealthResult;
 
@@ -14,9 +15,8 @@ public final class PluginHealth {
         return check(
                 "placeholders",
                 () -> published.getAsBoolean()
-                        ? HealthResult.ok("published")
-                        : HealthResult.warn("PlaceholderAPI is not on this server, so our placeholders publish"
-                                + " nothing: every other part of the plugin works"));
+                        ? HealthResult.ok(Keys.DOCTOR_PLACEHOLDERS_PUBLISHED)
+                        : HealthResult.warn(Keys.DOCTOR_PLACEHOLDERS_ABSENT));
     }
 
     private static HealthCheck check(String name, Supplier<HealthResult> answer) {

@@ -59,7 +59,12 @@ public enum Keys implements MessageKey {
     DOCTOR_WELL("admin.doctor.well", "<tag:'BOW'> <body>Everything answered."),
     DOCTOR_UNWELL(
             "admin.doctor.unwell",
-            "<etag:'ERROR'> <body>Something is wrong above. The console carries the whole of it.");
+            "<etag:'ERROR'> <body>Something is wrong above. The console carries the whole of it."),
+    DOCTOR_CHECK_PLACEHOLDERS("admin.doctor.check.placeholders", "placeholders"),
+    DOCTOR_PLACEHOLDERS_PUBLISHED("admin.doctor.placeholders.published", "published"),
+    DOCTOR_PLACEHOLDERS_ABSENT(
+            "admin.doctor.placeholders.absent",
+            "PlaceholderAPI is not on this server, so our placeholders show nothing; the rest works");
 
     public static MessageKey bowLore(int line) {
         if (line < 1) {
@@ -67,6 +72,8 @@ public enum Keys implements MessageKey {
         }
         return MessageKey.of("item.bow-lore-" + line, "Shoot, and go where the arrow lands.");
     }
+
+    public static final String DOCTOR_CHECKS = "admin.doctor.check";
 
     private final String path;
     private final String defaultTemplate;
